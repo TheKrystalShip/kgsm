@@ -55,7 +55,8 @@ internal static class FakeScripts
     /// <summary>
     /// steamcmd. Prints a build id for <c>+app_info_print</c> (from <c>steam/buildid</c>), and for
     /// <c>+app_update</c> writes <c>game.bin</c> into the <c>+force_install_dir</c> unless <c>steam/empty</c>
-    /// exists. <c>steam/exit</c> sets the exit status and <c>steam/no-buildid</c> prints no build.
+    /// exists, printing progress on stdout that ends, as the real one does, in a colour reset with no newline.
+    /// <c>steam/exit</c> sets the exit status and <c>steam/no-buildid</c> prints no build.
     /// </summary>
     public const string Steamcmd = """
         #!/usr/bin/env bash
@@ -79,6 +80,7 @@ internal static class FakeScripts
               echo manifest >"$dest/steamapps/appmanifest.acf"
               echo game >"$dest/game.bin"
             fi
+            printf "Success! App '%s' fully installed.\n\033[0m" "$2"
             shift ;;
           esac
           shift

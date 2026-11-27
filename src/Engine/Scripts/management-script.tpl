@@ -47,7 +47,9 @@ KGSM_ENV_FILE="${KGSM_ENV_FILE:-/etc/kgsm/kgsm.env}"
 # =============================================================================
 # MESSAGES
 #
-# Messages go to stderr. Stdout carries only a command's result.
+# Messages go to stderr. Stdout carries only a command's result, so what a
+# tool or hook prints while doing the work is sent to stderr too: a line it
+# leaves unterminated would otherwise prefix the result.
 # =============================================================================
 
 function _log() {
@@ -825,7 +827,7 @@ function _steam_download() {
     +login "${STEAM_LOGIN[@]}" \
     +app_update "$instance_steam_app_id" "${extra[@]}" \
     validate \
-    +quit; then
+    +quit >&2; then
     _err "steamcmd exited non-zero downloading app ${instance_steam_app_id}"
     return 1
   fi
@@ -861,7 +863,7 @@ function _download() {
       fi
     fi
 
-    _run_hook kgsm_hook_download "$version" "$dest"
+    _run_hook kgsm_hook_download "$version" "$dest" >&2
     rc=$?
     if ((rc != 0)); then
       _err "The download hook failed"
@@ -901,7 +903,7 @@ function _deploy() {
   fi
 
   if declare -F kgsm_hook_deploy >/dev/null; then
-    _run_hook kgsm_hook_deploy "$staging" "$dest"
+    _run_hook kgsm_hook_deploy "$staging" "$dest" >&2
     rc=$?
     if ((rc != 0)); then
       _err "The deploy hook failed"
@@ -913,7 +915,7 @@ function _deploy() {
   fi
 
   if declare -F kgsm_hook_post_deploy >/dev/null; then
-    _run_hook kgsm_hook_post_deploy "$dest"
+    _run_hook kgsm_hook_post_deploy "$dest" >&2
     rc=$?
     if ((rc != 0)); then
       _err "The post-deploy hook failed"
@@ -1530,7 +1532,7 @@ function _local_version() {
 # download: pull the images.
 function _download() {
   _info "Pulling images..."
-  if ! _compose pull; then
+  if ! _compose pull >&2; then
     _err "Failed to pull Docker images"
     return $EC_ERROR
   fi
@@ -2526,7 +2528,7 @@ function _update() {
   _success "Backup before update: ${backup_id}"
 
   _emit_phase server.download.started
-  if ! _compose pull; then
+  if ! _compose pull >&2; then
     _emit_phase server.download.failed
     _err "Failed to pull the images"
     return $EC_ERROR
@@ -2534,7 +2536,7 @@ function _update() {
   _emit_phase server.download.finished
 
   _emit_phase server.deploy.started
-  if ! _recreate "$run_state"; then
+  if ! _recreate "$run_state" >&2; then
     _emit_phase server.deploy.failed
     _err "Failed to recreate the containers on the pulled images"
     return $EC_ERROR

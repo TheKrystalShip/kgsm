@@ -2,6 +2,7 @@
 
 - [Changelog](#changelog)
   - [Ideas for the future](#ideas-for-the-future)
+  - [4.0.5](#405)
   - [4.0.4](#404)
   - [4.0.3](#403)
   - [4.0.2](#402)
@@ -49,6 +50,10 @@ Features that I'd like to consider implementing in order to make KGSM more versa
 - Allow instances to start automatically on system boot without going through systemd
 - Podman as an alternative for Docker
 - More game servers
+
+## [4.0.5]
+
+- An update's download and deploy write what steamcmd, `docker compose` and a game's hooks print to stderr, so the script's result line stays `updated <version>`. steamcmd ends its output with an unterminated colour reset, which prefixed the result and failed every Steam game's update after it had installed. The script template is version 5.
 
 ## [4.0.4]
 
