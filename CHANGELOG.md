@@ -2,6 +2,7 @@
 
 - [Changelog](#changelog)
   - [Ideas for the future](#ideas-for-the-future)
+  - [4.0.6](#406)
   - [4.0.5](#405)
   - [4.0.4](#404)
   - [4.0.3](#403)
@@ -50,6 +51,10 @@ Features that I'd like to consider implementing in order to make KGSM more versa
 - Allow instances to start automatically on system boot without going through systemd
 - Podman as an alternative for Docker
 - More game servers
+
+## [4.0.6]
+
+- The Stationeers blueprint passes `SavePath ${instance_working_dir}` to the server, so its worlds live in the instance's `saves/` directory, where backups and transfers find them. The game otherwise keeps them under its install directory, where a reinstall replaces them. An installed instance takes it by adding `SavePath {workingDir}` to its `executableArguments`.
 
 ## [4.0.5]
 

@@ -40,7 +40,7 @@ native:
   level_name: Lunar
   executable_subdirectory: ""
   executable_file: rocketstation_DedicatedServer.x86_64
-  executable_arguments: -file start MyLunaLevel ${instance_level_name} -logFile - -settings StartLocalHost true ServerVisible true GamePort 27016 UPNPEnabled true ServerName CHANGE_ME ServerPassword CHANGE_ME ServerMaxPlayers 8 AutoSave true SaveInterval 300 ServerAuthSecret ADMIN_PASS UpdatePort 27015 AutoPauseServer true UseSteamP2P false LocalIpAddress 0.0.0.0
+  executable_arguments: -file start MyLunaLevel ${instance_level_name} -logFile - -settings SavePath ${instance_working_dir} StartLocalHost true ServerVisible true GamePort 27016 UPNPEnabled true ServerName CHANGE_ME ServerPassword CHANGE_ME ServerMaxPlayers 8 AutoSave true SaveInterval 300 ServerAuthSecret ADMIN_PASS UpdatePort 27015 AutoPauseServer true UseSteamP2P false LocalIpAddress 0.0.0.0
   stop_command: exit
   save_command: exit
   startup_success_regex: started Server
