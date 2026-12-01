@@ -29,6 +29,8 @@ internal static class CliApp
         root.Options.Add(host.YesOption);
         root.Options.Add(host.ActorOption);
         root.Options.Add(host.OriginOption);
+        root.Options.Add(host.ConversationOption);
+        root.Options.Add(host.AttendedOption);
 
         root.Subcommands.Add(EngineCommands.Build(host));
         root.Subcommands.Add(InstanceCommands.Build(host));

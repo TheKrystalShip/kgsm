@@ -84,20 +84,38 @@ internal sealed class CommandHost(CliEnvironment environment, TextWriter stdout,
         Recursive = true,
     };
 
+    public Option<string> ConversationOption { get; } = new("--conversation")
+    {
+        Description = "The assistant conversation the action came from; recorded only with origin assistant.",
+        Recursive = true,
+    };
+
+    public Option<string> AttendedOption { get; } = new("--attended")
+    {
+        Description = "Whether a person attended the assistant run that drove the action: true or false; recorded only with origin assistant.",
+        Recursive = true,
+    };
+
     public CliEnvironment Environment => environment;
 
     /// <summary>
-    /// Who is acting. <c>--actor</c> and <c>--origin</c> win; then the <c>KGSM_EVENT_ACTOR</c> and
-    /// <c>KGSM_EVENT_ORIGIN</c> a calling script or service sets; and at a terminal the actor is the local
-    /// account. Nothing else is invented.
+    /// Who is acting, as supplied. <c>--actor</c>, <c>--origin</c>, <c>--conversation</c> and <c>--attended</c>
+    /// win; then the <c>KGSM_EVENT_ACTOR</c>, <c>KGSM_EVENT_ORIGIN</c>, <c>KGSM_EVENT_CONVERSATION</c> and
+    /// <c>KGSM_EVENT_ATTENDED</c> a calling script or service sets; and at a terminal the actor is the local
+    /// account. Nothing else is invented. <paramref name="badAttended"/> is an attendance that is neither
+    /// <c>true</c> nor <c>false</c>, which is dropped.
     /// </summary>
-    private Provenance Acting(ParseResult parse)
+    private Provenance Acting(ParseResult parse, out string? badAttended)
     {
         string? actor = parse.GetValue(ActorOption) ?? environment.Variable("KGSM_EVENT_ACTOR");
         string? origin = parse.GetValue(OriginOption) ?? environment.Variable("KGSM_EVENT_ORIGIN");
+        string? conversation = parse.GetValue(ConversationOption) ?? environment.Variable("KGSM_EVENT_CONVERSATION");
+        string? attendedText = parse.GetValue(AttendedOption) ?? environment.Variable("KGSM_EVENT_ATTENDED");
         if (actor is null && environment.Interactive) actor = $"local:{environment.UserName}";
 
-        return new Provenance(actor, origin).Normalized();
+        bool? attended = Provenance.ParseAttended(attendedText);
+        badAttended = attendedText is not null && attended is null ? attendedText : null;
+        return new Provenance(actor, origin, conversation, attended);
     }
 
     public OutputFormat FormatOf(ParseResult parse) =>
@@ -124,8 +142,15 @@ internal sealed class CommandHost(CliEnvironment environment, TextWriter stdout,
         var clock = Stopwatch.StartNew();
 
         using var services = new EngineServices(environment);
-        Provenance provenance = Acting(parse);
+        Provenance supplied = Acting(parse, out string? badAttended);
+        Provenance provenance = supplied.Normalized();
         services.Provenance = provenance;
+        if (supplied.DropsAnything || badAttended is not null)
+        {
+            TryLogger(services)?.LogWarning(
+                "kgsm {Command} was given provenance the journal does not accept (actor '{Actor}', origin '{Origin}', conversation '{Conversation}', attended '{Attended}'); the invalid part is recorded as unknown",
+                name, supplied.Actor, supplied.Origin, supplied.Conversation, badAttended ?? supplied.Attended?.ToString());
+        }
         Outcome outcome;
         ILogger? logger = null;
 

@@ -66,8 +66,7 @@ public sealed class FirewallCli(IProcessRunner runner, FirewallSettings settings
     private async Task<FirewallVerdict> RunAsync(IReadOnlyList<string> arguments, Provenance provenance, CancellationToken cancellationToken)
     {
         var environment = new Dictionary<string, string> { ["KGSM_FIREWALL_SOCKET"] = settings.Socket };
-        if (provenance.Actor is { } actor) environment["KGSM_EVENT_ACTOR"] = actor;
-        if (provenance.Origin is { } origin) environment["KGSM_EVENT_ORIGIN"] = origin;
+        provenance.ExportTo(environment);
 
         ProcessResult result = await runner.RunAsync(new ProcessCall(settings.Client, arguments, Environment: environment), cancellationToken)
             .ConfigureAwait(false);

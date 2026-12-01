@@ -50,7 +50,7 @@ public sealed class EventJournalWriter(
     /// for a broken operation. The caller decides what to do with the answer.
     /// </summary>
     /// <param name="data">The payload; its type says which event this is.</param>
-    /// <param name="provenance">Who drove it and through which surface; an invalid half is dropped.</param>
+    /// <param name="provenance">Who drove it, through which surface, and for an assistant's action its conversation and attendance; an invalid part is dropped.</param>
     /// <param name="summary">One line of prose for a fact; ignored for a phase bracket, which no feed renders.</param>
     public bool Append<TData>(TData data, Provenance provenance = default, string? summary = null)
         where TData : EngineEventData, IEngineEvent<TData>
@@ -60,8 +60,8 @@ public sealed class EventJournalWriter(
         if (provenance.DropsAnything)
         {
             logger?.LogWarning(
-                "Event {Type} carries provenance the journal does not accept (actor '{Actor}', origin '{Origin}'); the invalid half is recorded as unknown",
-                TData.Name, provenance.Actor, provenance.Origin);
+                "Event {Type} carries provenance the journal does not accept (actor '{Actor}', origin '{Origin}', conversation '{Conversation}', attended '{Attended}'); the invalid part is recorded as unknown",
+                TData.Name, provenance.Actor, provenance.Origin, provenance.Conversation, provenance.Attended);
         }
 
         DateTimeOffset now = _clock.GetUtcNow();
@@ -133,6 +133,8 @@ public sealed class EventJournalWriter(
 
             if (provenance.Actor is not null) writer.WriteString("Actor", provenance.Actor);
             if (provenance.Origin is not null) writer.WriteString("Origin", provenance.Origin);
+            if (provenance.Conversation is not null) writer.WriteString("Conversation", provenance.Conversation);
+            if (provenance.Attended is { } attended) writer.WriteBoolean("Attended", attended);
             if (!string.IsNullOrEmpty(options.Hostname)) writer.WriteString("Hostname", options.Hostname);
             if (!string.IsNullOrEmpty(options.ProducerVersion)) writer.WriteString("ProducerVersion", options.ProducerVersion);
 

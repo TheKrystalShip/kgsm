@@ -13,7 +13,8 @@ using TheKrystalShip.KGSM.Engine.Tests.Cli;
 namespace TheKrystalShip.KGSM.Engine.Tests.Operations;
 
 /// <summary>The fields of a journal line the tests read.</summary>
-internal sealed record JournalLine(string EventType, string? Severity, string? Outcome, string? Actor, string? Origin);
+internal sealed record JournalLine(
+    string EventType, string? Severity, string? Outcome, string? Actor, string? Origin, string? Conversation = null, bool? Attended = null);
 
 [JsonSerializable(typeof(JournalLine))]
 [JsonSourceGenerationOptions(PropertyNameCaseInsensitive = false)]

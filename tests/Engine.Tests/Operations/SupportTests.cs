@@ -38,6 +38,18 @@ public class FirewallCliTests
     }
 
     [Fact]
+    public async Task TheAssistantsConversationAndAttendance_AreHandedDownWithTheProvenance()
+    {
+        var (client, processes) = Client();
+
+        await client.RemoveAsync("g-1", new Provenance("local:claude", "assistant", "conv-1", false), CancellationToken.None);
+
+        ProcessCall call = Assert.Single(processes.Calls);
+        Assert.Equal("conv-1", call.Environment!["KGSM_EVENT_CONVERSATION"]);
+        Assert.Equal("false", call.Environment["KGSM_EVENT_ATTENDED"]);
+    }
+
+    [Fact]
     public async Task Remove_AsksForTheInstanceAlone_AndLeavesOutProvenanceThatWasNotGiven()
     {
         var (client, processes) = Client();

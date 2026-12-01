@@ -2,6 +2,7 @@
 
 - [Changelog](#changelog)
   - [Ideas for the future](#ideas-for-the-future)
+  - [4.1.0](#410)
   - [4.0.6](#406)
   - [4.0.5](#405)
   - [4.0.4](#404)
@@ -51,6 +52,11 @@ Features that I'd like to consider implementing in order to make KGSM more versa
 - Allow instances to start automatically on system boot without going through systemd
 - Podman as an alternative for Docker
 - More game servers
+
+## [4.1.0]
+
+- An assistant's action records the conversation it came from and whether a person attended the run that drove it. The command line takes `--conversation <id>` and `--attended true|false`, with `KGSM_EVENT_CONVERSATION` and `KGSM_EVENT_ATTENDED` as fallbacks, and the journal line carries them as `Conversation` and `Attended` after `Origin`. Both are kept only with origin `assistant`; a conversation id longer than 200 characters or holding whitespace or a control character, and an attendance other than `true` or `false`, are dropped with a warning in the engine's log. `EngineCaller` gains `Conversation` and `Attended`, passed as the two options only when set, and the management script and the firewall client inherit them with the actor and origin.
+- A provenance value the journal does not accept is logged as a warning when the command line drops it.
 
 ## [4.0.6]
 

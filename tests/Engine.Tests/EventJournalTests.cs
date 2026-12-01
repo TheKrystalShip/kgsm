@@ -10,7 +10,8 @@ namespace TheKrystalShip.KGSM.Engine.Tests;
 /// <summary>The envelope read back through a registered type, with the payload typed as the event under test.</summary>
 internal sealed record Envelope<TData>(
     int V, string Id, string EventType, string? Severity, string? Outcome, string? Summary, TData Data,
-    string Timestamp, string? Actor, string? Origin, string? Hostname, string? ProducerVersion);
+    string Timestamp, string? Actor, string? Origin, string? Hostname, string? ProducerVersion,
+    string? Conversation = null, bool? Attended = null);
 
 [JsonSerializable(typeof(Envelope<BackupCreated>))]
 [JsonSerializable(typeof(Envelope<BlueprintCreated>))]
@@ -189,6 +190,53 @@ public partial class EventJournalTests
         string line = Lines(Path.Combine(sandbox.JournalDirectory, "2026-11-04.ndjson"))[0];
         Assert.DoesNotContain("Origin", line, StringComparison.Ordinal);
         Assert.Contains("\"Actor\":\"local:u\"", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnAssistantsConversationAndAttendance_FollowTheOrigin()
+    {
+        var (writer, sandbox, _) = NewWriter();
+
+        writer.Append(
+            new BackupCreated { InstanceName = "g-1", Source = "saves", Version = "1.2" },
+            new Provenance("local:claude", "assistant", "conv-1", false), "s");
+
+        string line = Lines(Path.Combine(sandbox.JournalDirectory, "2026-11-04.ndjson"))[0];
+        Assert.Contains("\"Actor\":\"local:claude\",\"Origin\":\"assistant\",\"Conversation\":\"conv-1\",\"Attended\":false,\"Hostname\"", line, StringComparison.Ordinal);
+        var envelope = JsonSerializer.Deserialize(line, EnvelopeJsonContext.Default.EnvelopeBackupCreated)!;
+        Assert.Equal("conv-1", envelope.Conversation);
+        Assert.False(envelope.Attended);
+    }
+
+    [Theory]
+    [InlineData("ui", "conv-1")]
+    [InlineData(null, "conv-1")]
+    [InlineData("assistant", "has space")]
+    [InlineData("assistant", "tab\tinside")]
+    [InlineData("assistant", "")]
+    public void AConversationOutsideAnAssistantsAction_OrNotAPlainToken_IsRecordedAsUnknown(string? origin, string conversation)
+    {
+        var (writer, sandbox, _) = NewWriter();
+
+        writer.Append(new Started { InstanceName = "g-1" }, new Provenance("local:u", origin, conversation, origin is null ? true : false));
+
+        string line = Lines(Path.Combine(sandbox.JournalDirectory, "2026-11-04.ndjson"))[0];
+        Assert.DoesNotContain("Conversation", line, StringComparison.Ordinal);
+        if (origin != "assistant") Assert.DoesNotContain("Attended", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AConversationIdPastItsLimit_IsRecordedAsUnknown_NeverTruncated()
+    {
+        var (writer, sandbox, _) = NewWriter();
+
+        writer.Append(new Started { InstanceName = "g-1" }, new Provenance(null, "assistant", new string('c', Provenance.ConversationMaxLength + 1), true));
+        writer.Append(new Started { InstanceName = "g-1" }, new Provenance(null, "assistant", new string('c', Provenance.ConversationMaxLength), true));
+
+        string[] lines = Lines(Path.Combine(sandbox.JournalDirectory, "2026-11-04.ndjson"));
+        Assert.DoesNotContain("Conversation", lines[0], StringComparison.Ordinal);
+        Assert.Contains("\"Attended\":true", lines[0], StringComparison.Ordinal);
+        Assert.Contains($"\"Conversation\":\"{new string('c', Provenance.ConversationMaxLength)}\"", lines[1], StringComparison.Ordinal);
     }
 
     [Fact]

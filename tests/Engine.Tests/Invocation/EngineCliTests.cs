@@ -45,6 +45,22 @@ public class EngineCliTests
     }
 
     [Fact]
+    public async Task AnAssistantsConversationAndAttendance_TravelAsOptions_OnlyWhenSet()
+    {
+        var withBoth = new RecordedProcess(0, "{\"action\":\"save\",\"subject\":\"a\",\"message\":\"saved\"}");
+        var withNeither = new RecordedProcess(0, "{\"action\":\"save\",\"subject\":\"a\",\"message\":\"saved\"}");
+
+        await Cli(withBoth).SaveAsync("a", new EngineCaller("local:me", "assistant", "conv-1", false));
+        await Cli(withNeither).SaveAsync("a", new EngineCaller("local:me", "assistant"));
+
+        Assert.Equal(
+            ["--json", "--actor", "local:me", "--origin", "assistant", "--conversation", "conv-1", "--attended", "false"],
+            withBoth.Arguments.Skip(withBoth.Arguments.IndexOf("--json")));
+        Assert.DoesNotContain("--conversation", withNeither.Arguments);
+        Assert.DoesNotContain("--attended", withNeither.Arguments);
+    }
+
+    [Fact]
     public async Task ASuccessCarriesTheReportTheCommandPrinted()
     {
         var process = new RecordedProcess(0, "{\"action\":\"save\",\"subject\":\"a\",\"message\":\"sent\"}");

@@ -9,8 +9,12 @@ using TheKrystalShip.KGSM.Engine.Contracts.Transfers;
 
 namespace TheKrystalShip.KGSM.Engine.Contracts.Invocation;
 
-/// <summary>Who acts and through which surface; both travel to the engine as <c>--actor</c> and <c>--origin</c>.</summary>
-public readonly record struct EngineCaller(string? Actor = null, string? Origin = null);
+/// <summary>
+/// Who acts and through which surface, and for an assistant's action the conversation it came from and whether a
+/// person attended the run. They travel to the engine as <c>--actor</c>, <c>--origin</c>, <c>--conversation</c> and
+/// <c>--attended</c>, each only when it is set; the engine records the last two only with origin <c>assistant</c>.
+/// </summary>
+public readonly record struct EngineCaller(string? Actor = null, string? Origin = null, string? Conversation = null, bool? Attended = null);
 
 /// <summary>Where the engine binary is and how it is run.</summary>
 public sealed class EngineCliOptions
@@ -415,6 +419,8 @@ public sealed class EngineCli(EngineCliOptions options, IEngineProcess? process 
         EngineCaller who = caller ?? options.DefaultCaller;
         AddOption(args, "--actor", who.Actor);
         AddOption(args, "--origin", who.Origin);
+        AddOption(args, "--conversation", who.Conversation);
+        if (who.Attended is { } attended) AddOption(args, "--attended", attended ? "true" : "false");
         return args;
     }
 

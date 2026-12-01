@@ -306,6 +306,55 @@ public class EventCommandTests
     }
 
     [Fact]
+    public async Task Emit_RecordsTheAssistantsConversationAndAttendance()
+    {
+        var fx = OpsFixture.Create();
+
+        CliRun run = await fx.Run(
+            "--actor", "local:claude", "--origin", "assistant", "--conversation", "conv-1", "--attended", "false",
+            "event", "emit", "server.download.started", "g-1");
+
+        Assert.Equal(0, run.Exit);
+        JournalLine line = Assert.Single(fx.Journal());
+        Assert.Equal("assistant", line.Origin);
+        Assert.Equal("conv-1", line.Conversation);
+        Assert.False(line.Attended);
+    }
+
+    [Fact]
+    public async Task Emit_TakesTheConversationAndAttendanceFromTheEnvironment()
+    {
+        var fx = OpsFixture.Create();
+        fx.Session.Extra["KGSM_EVENT_ORIGIN"] = "assistant";
+        fx.Session.Extra["KGSM_EVENT_CONVERSATION"] = "conv-2";
+        fx.Session.Extra["KGSM_EVENT_ATTENDED"] = "true";
+
+        await fx.Run("event", "emit", "server.deploy.finished", "g-1");
+
+        JournalLine line = Assert.Single(fx.Journal());
+        Assert.Equal("conv-2", line.Conversation);
+        Assert.True(line.Attended);
+    }
+
+    [Theory]
+    [InlineData("ui", "conv-1", "false")]
+    [InlineData("assistant", "has space", "maybe")]
+    public async Task Emit_DropsAConversationOrAttendanceTheJournalDoesNotAccept(string origin, string conversation, string attended)
+    {
+        var fx = OpsFixture.Create();
+
+        CliRun run = await fx.Run(
+            "--origin", origin, "--conversation", conversation, "--attended", attended,
+            "event", "emit", "server.download.started", "g-1");
+
+        Assert.Equal(0, run.Exit);
+        JournalLine line = Assert.Single(fx.Journal());
+        Assert.Equal(origin, line.Origin);
+        Assert.Null(line.Conversation);
+        Assert.Null(line.Attended);
+    }
+
+    [Fact]
     public async Task Emit_RefusesAnEventTheEngineDoesNotWrite()
     {
         var fx = OpsFixture.Create();

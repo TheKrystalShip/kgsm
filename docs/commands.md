@@ -26,8 +26,13 @@ An `<instance>` is its id, such as `factorio-a1`. Ids are unique across the host
 | `--yes` | Confirm a destructive command. Without a terminal and without `--yes` a destructive command refuses with exit 2. |
 | `--actor <provider:name>` | Who acts. Defaults to the local user. |
 | `--origin <origin>` | The surface the action came through: `ui`, `assistant`, `discord`, `api`, `notification`, `system`, `reactor`. Defaults to the local user at a terminal. |
+| `--conversation <id>` | The assistant conversation the action came from. Recorded only with origin `assistant`. |
+| `--attended true\|false` | Whether a person attended the assistant run that drove the action; `false` is an assistant acting on its own. Recorded only with origin `assistant`. |
 
-Every mutating command journals its events with the actor and origin it was given.
+Each falls back to an environment variable when the option is absent: `KGSM_EVENT_ACTOR`, `KGSM_EVENT_ORIGIN`,
+`KGSM_EVENT_CONVERSATION` and `KGSM_EVENT_ATTENDED`. Every mutating command journals its events with the
+provenance it was given; a value the journal does not accept is dropped with a warning in the engine's log,
+never replaced.
 
 ## Lifecycle
 

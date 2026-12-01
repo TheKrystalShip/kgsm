@@ -25,8 +25,7 @@ public sealed class ScriptClient(
         {
             ["KGSM_WATCHDOG_SOCKET"] = watchdogSocket,
         };
-        if (provenance.Actor is { } actor) environment["KGSM_EVENT_ACTOR"] = actor;
-        if (provenance.Origin is { } origin) environment["KGSM_EVENT_ORIGIN"] = origin;
+        provenance.ExportTo(environment);
 
         ProcessResult result = await runner.RunAsync(
             new ProcessCall(script, arguments, instance.WorkingDirectory, environment), cancellationToken).ConfigureAwait(false);
