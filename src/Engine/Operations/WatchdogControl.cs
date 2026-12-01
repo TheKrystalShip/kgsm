@@ -1,3 +1,4 @@
+using TheKrystalShip.KGSM.Engine.Journal;
 using TheKrystalShip.KGSM.Engine.Status;
 using TheKrystalShip.KGSM.Watchdog.Client;
 using TheKrystalShip.KGSM.Watchdog.Model;
@@ -9,12 +10,12 @@ public interface IWatchdogControl : IWatchdogProbe
 {
     /// <param name="instance">The instance.</param>
     /// <param name="force">A person's override of the memory admission check.</param>
-    /// <param name="origin">The surface that asked; it reaches the daemon's own log.</param>
+    /// <param name="provenance">Who asked: the actor and surface and, for an assistant's run, its conversation and attendance. The daemon carries it to the lines and firewall requests the action causes.</param>
     /// <param name="cancellationToken">Cancellation of the command.</param>
     /// <exception cref="WatchdogUnavailableException">The daemon stopped answering.</exception>
-    Task<ActionResult> StartAsync(string instance, bool force, string? origin, CancellationToken cancellationToken);
+    Task<ActionResult> StartAsync(string instance, bool force, Provenance provenance, CancellationToken cancellationToken);
 
-    Task<ActionResult> StopAsync(string instance, string? origin, CancellationToken cancellationToken);
+    Task<ActionResult> StopAsync(string instance, Provenance provenance, CancellationToken cancellationToken);
 
     Task<ActionResult> EnableAsync(string instance, CancellationToken cancellationToken);
 
@@ -46,11 +47,15 @@ public sealed class WatchdogControl(string socketPath) : IWatchdogControl, IDisp
     public Task<InstanceState?> StatusAsync(string instance, CancellationToken cancellationToken) =>
         _reads.Value.StatusAsync(instance, cancellationToken);
 
-    public Task<ActionResult> StartAsync(string instance, bool force, string? origin, CancellationToken cancellationToken) =>
-        _actions.Value.StartAsync(instance, force, origin, cancellationToken);
+    public Task<ActionResult> StartAsync(string instance, bool force, Provenance provenance, CancellationToken cancellationToken) =>
+        _actions.Value.StartAsync(instance, force, Caller(provenance), cancellationToken);
 
-    public Task<ActionResult> StopAsync(string instance, string? origin, CancellationToken cancellationToken) =>
-        _actions.Value.StopAsync(instance, origin, cancellationToken);
+    public Task<ActionResult> StopAsync(string instance, Provenance provenance, CancellationToken cancellationToken) =>
+        _actions.Value.StopAsync(instance, Caller(provenance), cancellationToken);
+
+    /// <summary>The provenance as the daemon's control surface takes it.</summary>
+    private static WatchdogCaller Caller(Provenance provenance) =>
+        new(provenance.Actor, provenance.Origin, provenance.Conversation, provenance.Attended);
 
     public Task<ActionResult> EnableAsync(string instance, CancellationToken cancellationToken) =>
         _actions.Value.EnableAsync(instance, cancellationToken);

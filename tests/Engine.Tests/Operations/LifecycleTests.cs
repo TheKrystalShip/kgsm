@@ -5,6 +5,7 @@ using TheKrystalShip.KGSM.Engine.Contracts.Instances;
 using TheKrystalShip.KGSM.Engine.Instances;
 using TheKrystalShip.KGSM.Engine.Contracts.Operations;
 using TheKrystalShip.KGSM.Engine.Contracts.Reports;
+using TheKrystalShip.KGSM.Engine.Journal;
 using TheKrystalShip.KGSM.Engine.Operations;
 using TheKrystalShip.KGSM.Engine.Tests.Cli;
 using TheKrystalShip.KGSM.Watchdog.Model;
@@ -338,6 +339,34 @@ public class LifecycleTests
         Assert.Equal(2, fx.Events().Count(e => e == "server.stop.finished"));
         Assert.Equal("script", Report(first).Via);
         Assert.Equal(["g-1 start -d", "g-1 stop"], fx.Script.Calls);
+    }
+
+    [Fact]
+    public async Task Start_And_Stop_ThroughTheWatchdog_CarryTheAssistantsWholeRun()
+    {
+        var fx = OpsFixture.Create();
+        fx.AddInstance();
+        UseTheWatchdog(fx);
+
+        await fx.Run("--actor", "local:claude", "--origin", "assistant", "--conversation", "conv-1", "--attended", "false", "instance", "start", "g-1");
+        await fx.Run("--actor", "local:claude", "--origin", "assistant", "--conversation", "conv-1", "--attended", "false", "instance", "stop", "g-1");
+
+        // The daemon needs the run to stamp the lines and firewall requests the action causes under it.
+        Assert.Equal(2, fx.Session.Watchdog.Callers.Count);
+        Assert.All(fx.Session.Watchdog.Callers, c =>
+            Assert.Equal(new Provenance("local:claude", "assistant", "conv-1", false), c));
+    }
+
+    [Fact]
+    public async Task AStartFromAnotherSurface_CarriesNoRunToTheWatchdog()
+    {
+        var fx = OpsFixture.Create();
+        fx.AddInstance();
+        UseTheWatchdog(fx);
+
+        await fx.Run("--actor", "discord:haru", "--origin", "discord", "--conversation", "conv-1", "instance", "start", "g-1");
+
+        Assert.Equal(new Provenance("discord:haru", "discord"), Assert.Single(fx.Session.Watchdog.Callers));
     }
 
     [Fact]

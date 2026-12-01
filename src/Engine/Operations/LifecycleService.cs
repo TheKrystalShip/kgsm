@@ -103,7 +103,7 @@ public sealed class LifecycleService(OperationHost host)
         bool supervised = await WatchdogReadyAsync(config, cancellationToken).ConfigureAwait(false);
         if (supervised)
         {
-            ActionResult result = await host.Watchdog.StartAsync(instance.Id, force, host.Events.Provenance.Origin, cancellationToken).ConfigureAwait(false);
+            ActionResult result = await host.Watchdog.StartAsync(instance.Id, force, host.Events.Provenance, cancellationToken).ConfigureAwait(false);
             if (!result.Ok) throw RefusalOf(result);
         }
         else
@@ -155,7 +155,7 @@ public sealed class LifecycleService(OperationHost host)
         bool viaWatchdog = await SupervisedByWatchdogAsync(instance.Id, config, cancellationToken).ConfigureAwait(false);
         if (viaWatchdog)
         {
-            ActionResult result = await host.Watchdog.StopAsync(instance.Id, host.Events.Provenance.Origin, cancellationToken).ConfigureAwait(false);
+            ActionResult result = await host.Watchdog.StopAsync(instance.Id, host.Events.Provenance, cancellationToken).ConfigureAwait(false);
             if (!result.Ok) throw new OperationException(ErrorCodes.Failed, $"the watchdog did not stop '{instance.Id}': {result.Message}");
         }
         else

@@ -2,6 +2,7 @@
 
 - [Changelog](#changelog)
   - [Ideas for the future](#ideas-for-the-future)
+  - [4.3.0](#430)
   - [4.2.0](#420)
   - [4.1.0](#410)
   - [4.0.6](#406)
@@ -53,6 +54,10 @@ Features that I'd like to consider implementing in order to make KGSM more versa
 - Allow instances to start automatically on system boot without going through systemd
 - Podman as an alternative for Docker
 - More game servers
+
+## [4.3.0]
+
+- A start or stop through the watchdog carries the whole provenance: the actor, the surface and, for an assistant's run, its conversation and attendance, so the lines the watchdog journals and the firewall requests it makes name the run that caused them. The engine pins `TheKrystalShip.KGSM.Watchdog.Client` 2.0.0.
 
 ## [4.2.0]
 

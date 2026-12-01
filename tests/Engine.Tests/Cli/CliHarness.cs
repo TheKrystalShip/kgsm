@@ -2,6 +2,7 @@ using TheKrystalShip.KGSM.Cli;
 using TheKrystalShip.KGSM.Engine.Accounts;
 using TheKrystalShip.KGSM.Engine.Contracts.Reports;
 using TheKrystalShip.KGSM.Engine.Blueprints;
+using TheKrystalShip.KGSM.Engine.Journal;
 using TheKrystalShip.KGSM.Engine.Operations;
 using TheKrystalShip.KGSM.Engine.Settings;
 using TheKrystalShip.KGSM.Engine.Status;
@@ -22,6 +23,9 @@ internal sealed class FakeWatchdog : IWatchdogControl
     /// <summary>The origin each start and stop carried.</summary>
     public List<string?> Origins { get; } = [];
 
+    /// <summary>The whole provenance each start and stop was asked with.</summary>
+    public List<Provenance> Callers { get; } = [];
+
     public ActionResult StartResult { get; set; } = new("", true, "started");
 
     public ActionResult StopResult { get; set; } = new("", true, "stopped");
@@ -33,18 +37,20 @@ internal sealed class FakeWatchdog : IWatchdogControl
 
     public Action<string>? OnStop { get; set; }
 
-    public Task<ActionResult> StartAsync(string instance, bool force, string? origin, CancellationToken cancellationToken)
+    public Task<ActionResult> StartAsync(string instance, bool force, Provenance provenance, CancellationToken cancellationToken)
     {
         Actions.Add(force ? $"start {instance} --force" : $"start {instance}");
-        Origins.Add(origin);
+        Origins.Add(provenance.Origin);
+        Callers.Add(provenance);
         if (StartResult.Ok) OnStart?.Invoke(instance);
         return Task.FromResult(StartResult with { Instance = instance });
     }
 
-    public Task<ActionResult> StopAsync(string instance, string? origin, CancellationToken cancellationToken)
+    public Task<ActionResult> StopAsync(string instance, Provenance provenance, CancellationToken cancellationToken)
     {
         Actions.Add($"stop {instance}");
-        Origins.Add(origin);
+        Origins.Add(provenance.Origin);
+        Callers.Add(provenance);
         if (StopResult.Ok) OnStop?.Invoke(instance);
         return Task.FromResult(StopResult with { Instance = instance });
     }
