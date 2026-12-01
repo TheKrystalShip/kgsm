@@ -25,6 +25,11 @@ using TheKrystalShip.KGSM.ComponentConfig;
 [assembly: Action("kgsm:server.files.write", "Change server files", DeclaredEffect.Write, DeclaredScope.Instance)]
 [assembly: Action("kgsm:engine.config.write", "Change the engine's settings", DeclaredEffect.Write, DeclaredScope.Node)]
 
+// The assistant's gate and its review, checked by the assistant's MCP server and the harness that review
+// conversations, never by the engine.
+[assembly: Action("kgsm:assistant.use", "Use the KGSM assistant", DeclaredEffect.Execute, DeclaredScope.Cluster)]
+[assembly: Action("kgsm:assistant.review", "Review everyone's KGSM assistant conversations", DeclaredEffect.Read, DeclaredScope.Cluster)]
+
 [assembly: ConfigGroup("libraries", "Libraries", 1)]
 [assembly: ConfigGroup("instances", "Instance defaults", 2)]
 [assembly: ConfigGroup("backups", "Backups", 3)]

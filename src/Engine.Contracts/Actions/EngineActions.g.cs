@@ -10,6 +10,12 @@ public static class EngineActions
     /// <summary>The action namespace.</summary>
     public const string Component = "kgsm";
 
+    /// <summary>Review everyone&apos;s KGSM assistant conversations. Cluster scope.</summary>
+    public const string AssistantReview = "kgsm:assistant.review";
+
+    /// <summary>Use the KGSM assistant. Cluster scope.</summary>
+    public const string AssistantUse = "kgsm:assistant.use";
+
     /// <summary>Write custom blueprints. Node scope.</summary>
     public const string BlueprintsWrite = "kgsm:blueprints.write";
 

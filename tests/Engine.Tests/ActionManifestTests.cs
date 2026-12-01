@@ -56,4 +56,15 @@ public class ActionManifestTests
         Assert.Equal("kgsm:server.backups.read", EngineActions.ServerBackupsRead);
         Assert.Equal("kgsm:engine.config.write", EngineActions.EngineConfigWrite);
     }
+
+    [Fact]
+    public void TheAssistantsGateAndReview_AreDeclaredByTheEngine_AsExecuteAndRead()
+    {
+        ManifestFile generated = Read("generated.actions.json");
+
+        Assert.Equal("kgsm:assistant.use", EngineActions.AssistantUse);
+        Assert.Equal("kgsm:assistant.review", EngineActions.AssistantReview);
+        Assert.Equal("execute", generated.Actions.Single(a => a.Id == "assistant.use").Effect);
+        Assert.Equal("read", generated.Actions.Single(a => a.Id == "assistant.review").Effect);
+    }
 }

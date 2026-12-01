@@ -2,6 +2,7 @@
 
 - [Changelog](#changelog)
   - [Ideas for the future](#ideas-for-the-future)
+  - [4.2.0](#420)
   - [4.1.0](#410)
   - [4.0.6](#406)
   - [4.0.5](#405)
@@ -52,6 +53,10 @@ Features that I'd like to consider implementing in order to make KGSM more versa
 - Allow instances to start automatically on system boot without going through systemd
 - Podman as an alternative for Docker
 - More game servers
+
+## [4.2.0]
+
+- The engine's action manifest declares `kgsm:assistant.use` (execute), which lets a person use KGSM's assistant, and `kgsm:assistant.review` (read), which lets a person review everyone's assistant conversations. The engine enforces neither; the contracts package gains `EngineActions.AssistantUse` and `EngineActions.AssistantReview`.
 
 ## [4.1.0]
 
