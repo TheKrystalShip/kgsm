@@ -2,6 +2,7 @@
 
 - [Changelog](#changelog)
   - [Ideas for the future](#ideas-for-the-future)
+  - [4.3.1](#431)
   - [4.3.0](#430)
   - [4.2.0](#420)
   - [4.1.0](#410)
@@ -54,6 +55,10 @@ Features that I'd like to consider implementing in order to make KGSM more versa
 - Allow instances to start automatically on system boot without going through systemd
 - Podman as an alternative for Docker
 - More game servers
+
+## [4.3.1]
+
+The release build runs on Ubuntu 24.04 and refuses a binary marked as needing more than the x86-64 baseline. 4.3.0 was built on Ubuntu 26.04, whose toolchain marks binaries as needing x86-64-v3, and a machine without AVX2 refused to run it ("CPU ISA level is lower than required").
 
 ## [4.3.0]
 
